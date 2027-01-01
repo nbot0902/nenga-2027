@@ -1553,7 +1553,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden)ac.suspend().catch(()=>{});else if(on)startAudio()
 });
 function mixScene(scene){
- volume=scene==='dawn'?0:scene==='rush'?.29:.57;
+ volume=scene==='rush'?.29:.57;
  if(!music)return;
  music.gain.cancelScheduledValues(ac.currentTime);
  music.gain.setTargetAtTime(volume,ac.currentTime,scene==='dawn'?.58:.095)
