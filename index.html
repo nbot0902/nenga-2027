@@ -36,10 +36,10 @@ body.keys #surface:focus-visible{outline:2px solid var(--red);outline-offset:-5p
 #year .active{background:var(--red);border-color:var(--red);outline:2px solid var(--red);outline-offset:2px}
 #year .active:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--paper)}
 #tools{position:absolute;right:max(3.4vw,env(safe-area-inset-right));top:max(3.6vh,env(safe-area-inset-top));display:flex;align-items:center;gap:.65rem}
-button,#save{padding:0;text-decoration:none;display:inline-flex;gap:.52em;align-items:center;justify-content:center;font:inherit;font-weight:700;cursor:pointer;border:0;line-height:1.2;background:none;color:inherit;touch-action:manipulation;transition:transform .14s,background-color .18s}
-:is(button,#save) svg{fill:currentColor;width:1.45em;height:auto}
-:is(button,#save):active{transform:scale(.94)}
-:is(button,#save):focus-visible{outline:3px solid var(--red);outline-offset:4px}
+button{padding:0;text-decoration:none;display:inline-flex;gap:.52em;align-items:center;justify-content:center;font:inherit;font-weight:700;cursor:pointer;border:0;line-height:1.2;background:none;color:inherit;touch-action:manipulation;transition:transform .14s,background-color .18s}
+button svg{fill:currentColor;width:1.45em;height:auto}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:4px}
 #tools button{background:var(--paper);border:1px solid #b7ab90;width:clamp(44px,5.3vh,53px);aspect-ratio:1;border-radius:50%}
 #audio[aria-pressed=true] .mute,#audio[aria-pressed=false] .sound{display:none}
 #hint{top:91.5%;font-size:clamp(17px,min(2.4vh,4.7vw),29px);font-weight:700;line-height:1.4;display:grid;justify-items:center;gap:.35em}
@@ -62,10 +62,9 @@ button,#save{padding:0;text-decoration:none;display:inline-flex;gap:.52em;align-
 }
 #opening{background:var(--paper);display:grid;place-items:center;font-weight:700;font-size:30px;transition:opacity .25s;pointer-events:none}
 #actions{position:absolute;bottom:max(4.3%,calc(1.15 * env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);display:flex;gap:clamp(12px,1.5vw,28px);align-items:center;white-space:nowrap}
-#actions :is(button,a),form button{border-radius:40px;padding:0 1.36em;font-size:clamp(15px,1.92vh,21px);min-height:clamp(48px,6.2vh,68px);background:var(--red);color:white}
-#actions :is(button,a) svg{width:1.21em}
+#actions button,form button{border-radius:40px;padding:0 1.36em;font-size:clamp(15px,1.92vh,21px);min-height:clamp(48px,6.2vh,68px);background:var(--red);color:white}
+#actions button svg{width:1.21em}
 #actions #retry{background:var(--paper);color:var(--ink);border:1px solid var(--ink)}
-#save[aria-disabled=true]{opacity:.76;pointer-events:none}
 h2{font-weight:700;font-size:27px;margin:0}
 dialog{width:min(90vw,404px);padding:24px 18px;background:var(--paper);color:var(--ink);border:1px solid #c4b28b;border-radius:14px;text-align:center}
 dialog::backdrop{background:#10201d8c}
@@ -76,7 +75,7 @@ form button{min-width:130px}
 .demo img{display:block;margin:6px auto 0;width:min(108px,15vh)}
 .sr{position:absolute;width:1px;height:1px;white-space:nowrap;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
-@media(hover:hover){#tools button:hover{background:#fff}#actions :is(button,a):hover,form button:hover{transform:translateY(-2px)}}
+@media(hover:hover){#tools button:hover{background:#fff}#actions button:hover,form button:hover{transform:translateY(-2px)}}
 @media(max-aspect-ratio:91/100){
  #title{top:6.3%;font-size:min(8vw,calc(var(--h)*5.1))}
  #year{top:14.2%;--dot:clamp(30px,min(10.25vw,calc(var(--h)*4.8)),46px);--join:clamp(18px,6.7vw,40px)}
@@ -84,16 +83,16 @@ form button{min-width:130px}
  #tools button{width:44px}
  #hint{font-size:clamp(16px,min(4.7vw,2.52vh),26px);top:91%}
  #actions{bottom:max(4%,env(safe-area-inset-bottom))}
- #actions :is(button,a){padding:0 1.05em}
+ #actions button{padding:0 1.05em}
 }
-@media(max-width:355px){#actions :is(button,a){gap:6px;padding:0 14px;font-size:14px}}
+@media(max-width:355px){#actions button{gap:6px;padding:0 14px;font-size:14px}}
 @media(max-height:610px) and (orientation:landscape){
  #tools{top:1.9%;right:2vw;gap:8px}#tools button{width:38px}
  #title{top:7.3%;font-size:min(5.85vh,4.7vw);left:auto;right:calc(50% + 2.5vw);transform:translateY(-50%)}
  #year{top:7.6%;left:calc(50% + 1vw);transform:translateY(-50%);--dot:clamp(22px,6vh,31px);--join:2.66vh}
  #year b{border-width:1px}#year b+b:before{right:100%}
  #hint{display:flex;top:92.5%;font-size:15px}#meter{top:93.3%;font-size:17px}.track{height:4px;margin-top:2px}
- #actions :is(button,a){font-size:14px;min-height:39px}#actions{bottom:2%}
+ #actions button{font-size:14px;min-height:39px}#actions{bottom:2%}
 }
 @media(max-height:560px){.demo{display:none}dialog{padding:15px 10px}dialog p{font-size:14px;line-height:1.5;margin:9px auto}.key{display:none}}
 @media(pointer:coarse){.key{display:none}}
@@ -126,7 +125,6 @@ form button{min-width:130px}
   <section id="finish" hidden>
     <h2 class="sr" tabindex="-1">頭を使って未来を切り開く。あけましておめでとうございます。</h2>
     <div id="actions">
-      <a id="save" aria-disabled="true" download="Hatsuzuki-2027.png"><svg aria-hidden="true" class="" viewBox="0 -960 960 960"><path d="M469-327q-5-2-10-7L308-485q-9-9.27-8.5-21.64.5-12.36 9.11-21.36 9.39-9 21.89-9t21.5 9l98 99v-341q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v341l99-99q8.8-9 20.9-8.5 12.1.5 21.49 9.5 8.61 9 8.61 21.5t-9 21.5L501-334q-5 5-10.13 7-5.14 2-11 2-5.87 0-10.87-2ZM220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Z"/></svg><span>準備中</span></a>
       <button id="retry"><svg aria-hidden="true" class="" viewBox="0 -960 960 960"><path d="M339.5-108Q274-136 225-185t-77-114.5Q120-365 120-440q0-13 8.5-21.5T150-470q13 0 21.5 8.5T180-440q0 125 87.5 212.5T480-140q125 0 212.5-87.5T780-440q0-125-85-212.5T485-740h-22l52 52q9 9 9 21t-9 21q-9 9-21 9t-21-9L368-751q-9-9-9-21t9-21l106-106q8-8 20.5-8t20.5 8q8 8 8 20.5t-8 20.5l-58 58h23q75 0 140.5 28T735-695q49 49 77 114.5T840-440q0 75-28 140.5T735-185q-49 49-114.5 77T480-80q-75 0-140.5-28Z"/></svg>もう一度</button>
     </div>
   </section>
@@ -1836,7 +1834,7 @@ function returnSheep(sec){
  if(u===1)rest(false)
 }
 function sunrise(){
- prepareCard();phase='celebrate';t0=now;mixScene('dawn');sfx('light');
+ phase='celebrate';t0=now;mixScene('dawn');sfx('light');
  for(const id of ['surface','hint','title','tools','year'])hide(id);
  signal();zoom(1);stream=[];
  puff(L.w*.08,L.h*.29,23,true);puff(L.w*.92,L.h*.29,23,true)
@@ -2033,20 +2031,6 @@ $('audio').onclick=()=>{$('audio').setAttribute('aria-pressed',String(enable()))
 $('help').onclick=()=>{if(!atRest())return;cancel();$('instructions').showModal()};
 $('instructions').onclose=()=>{surface.focus({preventScroll:true});wake()};
 $('retry').onclick=()=>{reset();surface.focus({preventScroll:true})};
-// Bake once, then let the browser handle the direct PNG download synchronously.
-let cardReady=false;
-function prepareCard(){
- if(cardReady)return;
- cardReady=true;
- const print=make(1440,1920);
- greeting(print,layout(1440,1920),dims,5,true);
- print.canvas.toBlob(blob=>{
-  const a=$('save');
-  a.href=blob?URL.createObjectURL(blob):print.canvas.toDataURL('image/png');
-  a.setAttribute('aria-disabled','false');
-  a.querySelector('span').textContent='年賀状を保存'
- },'image/png')
-}
 assets().catch(err=>{console.error(err);$('opening').hidden=false;$('opening').style.opacity='1';$('opening').textContent='読み込み直す';$('opening').style.pointerEvents='auto';$('opening').onclick=()=>location.reload()});
 
 return {};
