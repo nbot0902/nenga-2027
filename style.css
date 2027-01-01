@@ -1,0 +1,113 @@
+let ac,output,on=true,noise,music,source,loading=false,volume=.57;
+let doorSound;
+// Fetch while the art loads, but resume audio only on a user gesture.
+const gateBytes=fetch('gate.wav').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+export function enable(){
+ on=!on;
+ if(on)startAudio();
+ if(output)output.gain.setTargetAtTime(on?.72:0,ac.currentTime,.014);
+ if(on)tone(460,700,.20,.13);
+ return on
+}
+export function startAudio(){
+ if(!on)return;
+ try{
+  ac??=new (window.AudioContext||window.webkitAudioContext)();
+  if(!output){
+   output=ac.createGain();output.gain.value=.72;
+   const guard=ac.createDynamicsCompressor();
+   guard.threshold.value=-5;guard.knee.value=4;guard.ratio.value=9;
+   guard.attack.value=.002;guard.release.value=.105;output.connect(guard);guard.connect(ac.destination);
+   gateBytes.then(bytes=>bytes?ac.decodeAudioData(bytes):null)
+    .then(buffer=>{doorSound=buffer}).catch(()=>{});
+   noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let values=noise.getChannelData(0);
+   for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;
+   music=ac.createGain();music.gain.value=volume;music.connect(output)
+  }
+  if(ac.state!=='running')ac.resume().catch(()=>{});
+  if(!source&&!loading){
+   loading=true;
+   fetch('hatsuzuki.mp3').then(r=>r.arrayBuffer()).then(data=>ac.decodeAudioData(data)).then(buffer=>{
+    source=ac.createBufferSource();source.buffer=buffer;source.loop=true;
+    source.connect(music);source.start()
+   }).catch(()=>{loading=false})
+  }
+ }catch{on=false}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!ac)return;
+ if(document.hidden)ac.suspend().catch(()=>{});else if(on)startAudio()
+});
+export function mixScene(scene){
+ volume=scene==='dawn'?0:scene==='rush'?.29:.57;
+ if(!music)return;
+ music.gain.cancelScheduledValues(ac.currentTime);
+ music.gain.setTargetAtTime(volume,ac.currentTime,scene==='dawn'?.58:.095)
+}
+function tone(a,b,d,vol,delay=0,n=false){
+ if(!on||!output)return;
+ let t=ac.currentTime+delay,o=n?ac.createBufferSource():ac.createOscillator(),g=ac.createGain(),f=o;
+ if(n){o.buffer=noise;f=ac.createBiquadFilter();o.connect(f);f.type='lowpass'}
+ f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+d);
+ g.gain.setValueAtTime(.00001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ f.connect(g);g.connect(output);o.start(t);o.stop(t+d+.02)
+}
+export function sfx(id,p=1){
+ if(!on||!output)return;
+ if(id==='pull')tone(167+300*p,190+420*p,.072,.071);
+ if(id==='sling'){tone(187+190*p,82,.24,.26);tone(4100,420,.43,.26,.045,true)}
+ if(id==='fall'){tone(121,44,.23,.25);tone(1600,300,.25,.17,0,true)}
+ if(id==='chime') {tone(1265,1225,.21,.086);tone(2470,2450,.22,.038)}
+ if(id==='light'){tone(3650,480,.98,.21,0,true);tone(1162,1154,1.6,.045);tone(1753,1754,1.21,.02)}
+}
+// Play the timber transient at contact. The two tails are independent of
+// the BGM, so back-to-back gates don't mask the next latch or stop the music.
+function timber(t,rate,level,seconds,pan=0){
+ if(!doorSound)return;
+ const snd=ac.createBufferSource(),g=ac.createGain();
+ snd.buffer=doorSound;snd.playbackRate.value=rate;
+ g.gain.setValueAtTime(level,t);
+ g.gain.setValueAtTime(level,t+seconds*.49);
+ g.gain.exponentialRampToValueAtTime(.0001,t+seconds);
+ snd.connect(g);position(g,pan);
+ snd.start(t);snd.stop(t+seconds+.015)
+}
+function position(node,pan){
+ if(!ac.createStereoPanner||!pan){node.connect(output);return}
+ const f=ac.createStereoPanner();f.pan.value=pan;node.connect(f);f.connect(output)
+}
+// Two short filtered air jets follow the doors. Pitch falls as they leave frame.
+function sweep(t,side,level,duration){
+ const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();
+ s.buffer=noise;f.type='bandpass';f.Q.value=.69;
+ f.frequency.setValueAtTime(470,t);
+ f.frequency.exponentialRampToValueAtTime(side<0?2720:3400,t+.046);
+ f.frequency.exponentialRampToValueAtTime(340,t+duration);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.linearRampToValueAtTime(level,t+.049);
+ g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ s.connect(f);f.connect(g);position(g,side*.83);
+ s.start(t,side<0?.241:.571);s.stop(t+duration+.01)
+}
+export function gateHit(i,rush=false,power=1){
+ if(!on||!output)return;
+ const finale=i===3,t=ac.currentTime,boost=rush?1:.78+power*.19;
+ const rate=finale?.824:[.967,1.055,1.146][i];
+ const length=finale?.98:rush?[.435,.344,.265][i]:.56;
+ // Clear the attack for a moment. mixScene() cancels the recovery at dawn.
+ music.gain.cancelScheduledValues(t);
+ music.gain.setTargetAtTime(volume*(finale?.12:.34),t,.011);
+ music.gain.setTargetAtTime(volume,t+(finale?.252:.127),.093);
+ timber(t,rate,(finale?1.08:.88+.042*i)*boost,length);
+ if(finale)timber(t+.095,.716,.154,.75,-.32);
+ tone(finale?147:193+13*i,finale?37:56,finale?.68:.36,(finale?.62:.48)*boost);
+ // The middle octave keeps the strike legible on small speakers.
+ tone(finale?351:422,97,.184,.158*boost,.009);
+ tone(5700,645,.128,(doorSound?.23:.48)*boost,0,true);
+ for(const side of [-1,1])sweep(t+.021+(side>0?.019:0),side,boost*(finale?.44:.309),finale?.356:.239);
+ if(finale){
+  tone(1121,993,.87,.055,.092);
+  tone(2605,2396,.74,.037,.113);
+  tone(4420,338,.46,.25,.09,true)
+ }
+}

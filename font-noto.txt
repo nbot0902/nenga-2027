@@ -1,0 +1,24 @@
+export const clamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v));
+export const minimumPull=.05;
+export function aimGesture(start,x,y,w,h,lanes=[]){
+ // The finger moves down to store energy. The same draw always gives the
+ // same launch speed, irrespective of how quickly the finger moved.
+ const dy=Math.max(0,y-start.y),dx=x-start.x;
+ const full=Math.max(28,Math.min(clamp(h*.237,85,220),(h-start.y-20)*.73));
+ const dead=Math.min(8,.17*full);
+ const power=clamp((dy-dead)/(full-dead));
+ const side=Math.sign(dx)*Math.max(0,Math.abs(dx)-7);
+ const range=clamp(w*.285,80,180);
+ let yaw=clamp(-side/range*.21,-.38,.38);
+ // Small tolerance around a row makes long shots robust to thumb jitter.
+ for(const row of lanes){
+  const delta=yaw-row;
+  if(Math.abs(delta)<.016){
+   yaw=row+delta*clamp((Math.abs(delta)-.006)/.01);
+   break
+  }
+ }
+ // Grabbing high on the field raises the sights without changing draw strength.
+ const pitch=.165+.18*clamp((.407-start.y/h)/.203);
+ return {yaw,pitch,power}
+}

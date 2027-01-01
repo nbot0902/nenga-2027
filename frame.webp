@@ -1,0 +1,60 @@
+import {clamp} from './controls.js';
+import {glow} from './art.js';
+const {PI,cos,sin}=Math;
+export const riseAt=t=>{const f=clamp((t-.23)/1.92);return f*f*(3-2*f)};
+function birds(c,w,h,d){
+ c.save();c.translate(.5*w-Math.min(.268*w,.253*h)+d*h*.028,h*.325);
+ c.lineCap='round';c.lineWidth=Math.max(1,h*.0016);c.strokeStyle='#364d4b';
+ c.globalAlpha=clamp((d-.16)*1.4);
+ for(let i=0;i<3;i++){
+  const len=h*(.009+.0018*i),x=-len*1.975*i,y=-i*len*.91;
+  const beat=len*(.27+.31*cos(7*d+i*.41));
+  c.beginPath();c.moveTo(x-len,y-beat);c.quadraticCurveTo(x-len*.4,y-len*.39,x,y);
+  c.quadraticCurveTo(x+.31*len,y-.42*len,x+len,y-beat-.1*len);c.stroke()
+ }
+ c.restore()
+}
+export function landscape(c,w,h,d,surf,game=false,lakeside=false){
+ const {sky,fuji}=surf.images,sw=Math.max(w,h*.765),mh=h*(game?.411:.416);
+ const fy=h*(game?.239:.406),fw=Math.max(w,h*(game?1.42:1.13));
+ c.save();
+ c.fillStyle='#ffedcb';c.fillRect(0,0,w,h);
+ c.drawImage(sky,(w-sw)/2,0,sw,h*(game?.502:.626));
+ if(game){
+  c.globalAlpha=.56;
+ }else{
+  // The sun has its own depth layer. Its edge disappears behind the painted snow.
+  const x=w*.5,y=h*(.61-.239*d),r=Math.min(h*.092,w*.163);
+  glow(c,x,y,r*2.4,r*2.4,'#ffb243',.45*d);
+  const disk=c.createRadialGradient(x,y+r*.7,0,x,y,r*1.55);
+  disk.addColorStop(0,'#ffba49');disk.addColorStop(.54,'#ff732e');disk.addColorStop(1,'#ee4120');
+  c.fillStyle=disk;c.beginPath();c.arc(x,y,r,0,2*PI);c.fill();
+  birds(c,w,h,d)
+ }
+ if(game&&lakeside){
+  // Behind the last door the trail ends above the lake. Keep the sun
+  // behind the ridge until the new-year card starts its own reveal.
+  const x=(w-fw)*.5,water=h*.398;
+  c.globalAlpha=.85;
+  c.drawImage(fuji,0,0,fuji.width,554,x,fy,fw,water-fy+.6);
+  c.drawImage(fuji,0,554,fuji.width,fuji.height-554,x,water,fw,h*.157);
+ }else if(game)c.drawImage(fuji,(w-fw)/2,fy,fw,mh);
+ else{
+  // Reframe the lake independently of the mountain. The distant treeline
+  // touches the water at row 554 of the 724-pixel panorama.
+  const water=h*.673,x=(w-fw)*.5,cut=554;
+  c.drawImage(fuji,0,0,fuji.width,cut,x,fy,fw,water-fy+.5);
+  c.drawImage(fuji,0,cut,fuji.width,fuji.height-cut,x,water,fw,h*.19);
+  c.globalCompositeOperation='screen';
+  glow(c,w*.49,h*.441,h*.26,h*.089,'#ffc779',.43*d);
+  glow(c,w*.349,h*.59,h*.26,h*.106,'#ffdfab',.25*d);
+  glow(c,w*.5,water+h*.045,fw*.24,h*.112,'#ffe798',d*.35);
+  for(let j=0;j<65;j++){
+   let x=w*.5+h*(.04+.156*j/65)*cos(j*1.61+d*.48),length=h*(.003+.019*sin(j*495+d*3)**2);
+   c.fillStyle='#fffacb';c.globalAlpha=(.19+.42*sin(34*d+j)**2)*d;
+   c.fillRect(x-length/2,water+h*(.003+.125*(j/65)),length,.0013*h)
+  }
+
+ }
+ c.restore()
+}
