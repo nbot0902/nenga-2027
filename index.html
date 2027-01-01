@@ -1712,20 +1712,41 @@ function pullPose(){
  const yaw=Math.sign(at)*Math.min(45,Math.round(Math.abs(at)*2)*15);
  return {x:L.mid-at*L.dw*.245*p,y:L.ry+L.side*.165*p,size:L.side*(1+.132*p),yaw,stance:p<.1?'idle':'t'+Math.max(1,Math.round(p*3))+'_'}
 }
-function cord(x,y){
+function posts(){
  const d=L.side;
  for(const s of [-1,1]){
   const a=L.mid+s*d*.57,b=L.ry+.068*d;
   ctx.save();ctx.lineCap='round';
   shadow(ctx,a,b+d*.099,d*.09);
   ctx.strokeStyle='#713511';ctx.lineWidth=d*.043;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a,b+d*.09);ctx.stroke();
-  for(const [color,width] of [['#8f2709',.033],['#f63d1b',.024],['#ffe9ad',.024]]){
-   ctx.strokeStyle=color;ctx.lineWidth=d*width;ctx.beginPath();if(color==='#ffe9ad')ctx.setLineDash([d*.026,d*.033]);
-   ctx.moveTo(a,b);ctx.lineTo(x,y+d*.083);ctx.stroke()
-  }
   ellipse(ctx,a,b,d*.038,d*.038,'#944014');ellipse(ctx,a,b-d*.01,d*.036,d*.036,'#dca54c');ellipse(ctx,a-d*.009,b-d*.023,d*.016,d*.014,'#fff3b9');
   ctx.restore()
  }
+}
+function wrapCord({x,y,size,yaw}){
+ // Follow the rump as the sheep turns. Keep the braid below the tail.
+ const lean=-yaw/45, center=x+lean*size*.068;
+ const low=y+size*(.197-.021*Math.abs(lean));
+ const d=L.side,b=L.ry+.068*d,span=.57*d;
+ const radius=size*(.224+.025*Math.abs(lean));
+ const left=center-radius,right=center+radius;
+ const bend=radius*.58,depth=size*.059;
+ ctx.save();
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();
+ if(left>L.mid-span+.03*d)ctx.moveTo(L.mid-span+.03*d,b+.006*d);
+ else ctx.moveTo(left-size*.018,low-depth-size*.018);
+ ctx.lineTo(left,low-depth);
+ ctx.bezierCurveTo(left+bend,low+depth/3,right-bend,low+depth/3,right,low-depth);
+ if(right<L.mid+span-.03*d)ctx.lineTo(L.mid+span-.03*d,b+.006*d);
+ else ctx.lineTo(right+size*.018,low-depth-size*.018);
+ ctx.shadowColor='rgba(90,40,10,.34)';ctx.shadowBlur=d*.012;ctx.shadowOffsetY=d*.012;
+ for(const [color,width] of [['#8f2709',.033],['#f63d1b',.024],['#ffe9ad',.024]]){
+  ctx.strokeStyle=color;ctx.lineWidth=d*width;
+  if(color==='#ffe9ad')ctx.setLineDash([d*.026,d*.033]);
+  ctx.stroke();ctx.shadowColor='transparent'
+ }
+ ctx.restore()
 }
 function chargeFeedback(t){
  if(!onTarget(aim)){signal('門の中央を狙おう');return}
@@ -1936,8 +1957,8 @@ function render(t){
  else if(phase==='pass')through(sec);
  else if(phase==='pull'){
   const q=pullPose();aimline();chargeFeedback(t);
-  hoofShadow(ctx,q.x,q.y+.41*q.size,q.size);cord(q.x,q.y);
-  ram(q.x,q.y,q.size,q.yaw,q.stance)
+  hoofShadow(ctx,q.x,q.y+.41*q.size,q.size);posts();
+  ram(q.x,q.y,q.size,q.yaw,q.stance);wrapCord(q)
  }else{
   const {mid:x,ry:y,side:s}=L;
   const f=reduce.matches?0:sin(time*2.64);
